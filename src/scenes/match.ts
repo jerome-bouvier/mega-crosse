@@ -500,7 +500,7 @@ export class Match extends Phaser.Scene {
     }
     b.owner = p; b.passTo = null; b.isShot = false; b.kind = 'normal'; b.z = 0; b.vz = 0; b.checked.clear();
     p.immune = 0.5;
-    if (p.goalie) p.holdT = 0.9;
+    if (p.goalie) p.holdT = 0.35; // le gardien relance vite
     if (p.team === 0 && !p.goalie) this.ctrl = p;
   }
 
@@ -543,14 +543,21 @@ export class Match extends Phaser.Scene {
       p.dx = p.dy = 0;
       p.holdT -= dt;
       if (p.holdT <= 0) {
-        // relance vers le coéquipier le plus libre
+        // relance rapide sur un côté : celui où les adversaires sont le plus loin
         const opp = this.players.filter((q) => q.team !== t && !q.goalie);
         const mates = this.players.filter((q) => q.team === t && !q.goalie);
-        const best = mates.reduce((a, c) => {
-          const free = (q: P) => Math.min(...opp.map((o) => Math.hypot(o.x - q.x, o.y - q.y))) + (q.x - p.x) * s * 0.2;
-          return free(c) > free(a) ? c : a;
-        });
-        this.pass(p, best.x - p.x, best.y - p.y);
+        const spot = (sg: number) => ({ x: GX[t] + s * 115, y: CY + sg * 105 });
+        const free = (pt: { x: number; y: number }) => Math.min(...opp.map((o) => Math.hypot(o.x - pt.x, o.y - pt.y)));
+        const T = free(spot(-1)) > free(spot(1)) ? spot(-1) : spot(1);
+        const mate = mates.filter((q) => Math.hypot(q.x - T.x, q.y - T.y) < 90)
+          .sort((a, c) => Math.hypot(a.x - T.x, a.y - T.y) - Math.hypot(c.x - T.x, c.y - T.y))[0];
+        if (mate) {
+          this.kick(p, mate.x + mate.vx * 0.3, mate.y + mate.vy * 0.3, 380, 40);
+          this.ball.passTo = mate;
+        } else {
+          this.kick(p, T.x, T.y, 380, 40);
+        }
+        sfx.pass();
       }
       return;
     }
@@ -599,6 +606,13 @@ export class Match extends Phaser.Scene {
     }
     if (!own && b.passTo === p) { this.moveTo(p, b.x + b.vx * 0.15, b.y + b.vy * 0.15); return; }
 
+    if (own && own.team === t && own.goalie) {
+      // notre gardien a la balle : on s'écarte sur les côtés pour la relance
+      const others = this.players.filter((q) => q.team === t && !q.goalie);
+      const k = others.indexOf(p);
+      this.moveTo(p, GX[t] + dir * (k === 2 ? 200 : 115), k === 2 ? CY : CY + (k === 0 ? -105 : 105));
+      return;
+    }
     if (own && own.team === t) {
       // soutien offensif
       const others = this.players.filter((q) => q.team === t && !q.goalie && q !== own);

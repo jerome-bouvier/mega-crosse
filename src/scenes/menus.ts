@@ -7,6 +7,7 @@ import { TEAMS, PAL, settings, saveSettings, type MatchResult } from '../data';
 import { txt, vt, shadowTxt, button, panel, starfield, showHelp } from '../ui';
 import { buzz } from '../haptic';
 import { unlockAudio, sfx } from '../sfx';
+import { padMenu } from '../pad';
 
 export class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
@@ -39,6 +40,7 @@ export class Splash extends Phaser.Scene {
     };
     this.time.delayedCall(2200, next);
     this.input.once('pointerdown', () => { unlockAudio(); next(); });
+    padMenu(this, { a: next, start: next });
   }
 }
 
@@ -48,7 +50,7 @@ export class Title extends Phaser.Scene {
     const { width: w, height: h } = this.scale;
     starfield(this);
     this.cameras.main.fadeIn(300);
-    vt(this, 12, 14, 'v0.2', 16, PAL.dim, 0);
+    vt(this, 12, 14, 'v0.3', 16, PAL.dim, 0);
 
     // logo à gauche : grand et fixe, seule la flamme crache des étincelles
     const lx = Math.round(w * 0.26), ly = 124;
@@ -70,6 +72,7 @@ export class Title extends Phaser.Scene {
     txt(this, cx, 86, 'FLOORBALL ARCADE', 8, PAL.teal);
     txt(this, cx, 98, '3 CONTRE 3', 8, PAL.teal);
     const go = button(this, cx, 134, 196, 34, 'ENTRAÎNEMENT', () => this.scene.start('Teams'), { size: 8 });
+    padMenu(this, { a: () => { sfx.click(); this.scene.start('Teams'); }, start: () => { sfx.click(); this.scene.start('Teams'); } });
     this.tweens.add({ targets: go, scale: 1.04, yoyo: true, repeat: -1, duration: 650, ease: 'Sine.inOut' });
     const locked = (x: number, label: string) => {
       const c = this.add.container(x, 178);
@@ -179,10 +182,16 @@ export class Teams extends Phaser.Scene {
     button(this, 22, 128, 24, 40, '<', () => go(-1), { fill: PAL.panel, color: PAL.text, size: 8 });
     button(this, w - 22, 128, 24, 40, '>', () => go(1), { fill: PAL.panel, color: PAL.text, size: 8 });
     button(this, 22, 20, 26, 26, '<', () => this.scene.start('Title'), { fill: PAL.panel, color: PAL.text, size: 8 });
-    button(this, w / 2, 240, 170, 28, 'CHOISIR', () => {
+    const choose = () => {
       const others = TEAMS.map((_, i) => i).filter((i) => i !== this.idx);
       const cpu = Phaser.Utils.Array.GetRandom(others);
       this.scene.start('Match', { player: this.idx, cpu });
+    };
+    button(this, w / 2, 240, 170, 28, 'CHOISIR', choose);
+    padMenu(this, {
+      left: () => { sfx.click(); go(-1); }, right: () => { sfx.click(); go(1); },
+      a: () => { sfx.click(); choose(); }, start: () => { sfx.click(); choose(); },
+      b: () => { sfx.click(); this.scene.start('Title'); },
     });
     let sx = 0;
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { sx = p.x; });
@@ -222,5 +231,6 @@ export class Summary extends Phaser.Scene {
     });
     button(this, w / 2 - 80, 226, 140, 26, 'REJOUER', () => this.scene.start('Match', r.setup));
     button(this, w / 2 + 80, 226, 140, 26, 'MENU', () => this.scene.start('Title'), { fill: PAL.panel2, color: PAL.text });
+    padMenu(this, { a: () => this.scene.start('Match', r.setup), b: () => this.scene.start('Title') });
   }
 }

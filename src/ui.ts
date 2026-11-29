@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { PAL } from './data';
 import { sfx, unlockAudio } from './sfx';
+import { padMenu } from './pad';
 
 export const FONT = '"Press Start 2P", monospace';
 export const BODY = 'VT323, monospace';
@@ -108,7 +109,10 @@ export function showHelp(scene: Phaser.Scene, onClose: () => void) {
     d.setWordWrapWidth(pw - 120); d.setAlign('left'); d.setLineSpacing(4);
     items.push(d);
   });
-  items.push(button(scene, w / 2, h / 2 + ph / 2 - 20, 170, 22, "C'EST PARTI !", () => { c.destroy(); onClose(); }));
+  let off = () => {};
+  const close = () => { off(); c.destroy(); onClose(); };
+  items.push(button(scene, w / 2, h / 2 + ph / 2 - 20, 170, 22, "C'EST PARTI !", close));
+  off = padMenu(scene, { a: close, b: close });
   c.add(items);
   return c;
 }

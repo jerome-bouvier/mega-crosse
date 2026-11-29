@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { PAL, settings, saveSettings } from '../data';
 import { txt, shadowTxt, button, panel, showHelp, caps } from '../ui';
 import { unlockAudio } from '../sfx';
+import { Pad } from '../pad';
 import { Match, RW, RH, GX, CY } from './match';
 
 let current: Match | null = null;
@@ -18,6 +19,8 @@ export class Hud extends Phaser.Scene {
   paused: Phaser.GameObjects.Container | null = null;
   keys!: Record<string, Phaser.Input.Keyboard.Key>;
   bannerT: Phaser.GameObjects.Text | null = null;
+  pad = new Pad();
+  padHolding = false;
 
   constructor() { super('Hud'); }
 
@@ -180,12 +183,26 @@ export class Hud extends Phaser.Scene {
   // ------------------------------------------------------------ boucle
   update() {
     const m = this.m; const { width: w, height: h } = this.scale;
+    // manette : A = passe / tir / voler / duel, X, Y ou RB = Super, Start = pause
+    const pad = this.pad.poll();
+    if (pad.connected) {
+      if (this.paused) {
+        if (pad.hit('a') || pad.hit('start')) this.togglePause();
+        else if (pad.hit('b')) { this.scene.stop('Match'); this.scene.start('Title'); return; }
+      } else {
+        if (pad.hit('start')) this.togglePause();
+        if (pad.hit('a')) { this.padHolding = true; this.press(); }
+        if (pad.released('a') && this.padHolding) { this.padHolding = false; this.release(); }
+        if (pad.hit('x') || pad.hit('y') || pad.hit('rb') || pad.hit('rt')) m.inp.superTap = true;
+      }
+    }
     // clavier
     if (this.joyId < 0) {
       const k = this.keys;
       const x = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
       const y = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
       m.inp.mx = x; m.inp.my = y;
+      if (this.pad.x || this.pad.y) { m.inp.mx = this.pad.x; m.inp.my = this.pad.y; }
     } else {
       const dx = this.knobX - this.joyX, dy = this.knobY - this.joyY, d = Math.hypot(dx, dy);
       const mag = d < 5 ? 0 : Math.min(1, d / 30);

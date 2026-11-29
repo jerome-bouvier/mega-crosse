@@ -1,19 +1,21 @@
 # Mega Crosse
 
-Jeu de floorball arcade pour mobile, par **Boubou Gaming**. Prototype web v0.2.
+Jeu de floorball arcade pour mobile, par **Boubou Gaming**. Prototype web v0.3.
 
 **Jouer :** https://jerome-bouvier.github.io/mega-crosse/ (téléphone en mode paysage)
 
 ## Commandes
 
-| Tactile | Clavier | Action |
-| --- | --- | --- |
-| Pouce sur la moitié gauche | Flèches / WASD | Se déplacer (joystick flottant) |
-| Taper le gros bouton | Espace | Passe |
-| Maintenir puis lâcher | Espace (maintenu) | Tir (plus c'est long, plus c'est fort) |
-| Gros bouton sans la balle | Espace | Voler la balle |
-| Bouton SUPER (jauge pleine) | K | Pouvoir de l'équipe (la mascotte entre en scène) |
-| Bouton pause | P / Échap | Pause |
+| Tactile | Clavier | Manette | Action |
+| --- | --- | --- | --- |
+| Pouce sur la moitié gauche | Flèches / WASD | Stick gauche ou croix | Se déplacer (joystick flottant) |
+| Taper le gros bouton | Espace | A | Passe (et duel d'engagement) |
+| Maintenir puis lâcher | Espace (maintenu) | A (maintenu) | Tir (plus c'est long, plus c'est fort) |
+| Gros bouton sans la balle | Espace | A | Voler la balle |
+| Bouton SUPER (jauge pleine) | K | X, Y ou RB | Pouvoir de l'équipe (la mascotte entre en scène) |
+| Bouton pause | P / Échap | Start | Pause (A reprendre, B quitter) |
+
+Dans les menus, la manette marche aussi : A valide, B revient, gauche / droite change d'équipe.
 
 ## Équipes
 
