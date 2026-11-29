@@ -63,7 +63,7 @@ interface Ball {
   spr: Phaser.GameObjects.Image; sh: Phaser.GameObjects.Image;
 }
 
-type State = 'intro' | 'kickoff' | 'play' | 'goal' | 'end';
+type State = 'intro' | 'kickoff' | 'faceoff' | 'play' | 'goal' | 'end';
 
 export class Match extends Phaser.Scene {
   setup!: MatchSetup;
@@ -90,6 +90,7 @@ export class Match extends Phaser.Scene {
   camTarget = { x: CX, y: CY * TILT };
   events2 = new Phaser.Events.EventEmitter();   // vers le HUD
   cpuPowerDelay = 0;
+  cpuReact = 0.5;
 
   constructor() { super('Match'); }
 
@@ -227,10 +228,11 @@ export class Match extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------- phases
-  placeKickoff(team: Side) {
+  /** Engagement : les deux joueurs centraux face à face, la balle au point central. */
+  placeKickoff(_team: Side) {
     const pos: Record<Side, [number, number][]> = {
-      0: [[team === 0 ? CX - 12 : CX - 60, CY], [CX - 90, CY - 75], [CX - 90, CY + 75], [GX[0] + 8, CY]],
-      1: [[team === 1 ? CX + 12 : CX + 60, CY], [CX + 90, CY - 75], [CX + 90, CY + 75], [GX[1] - 8, CY]],
+      0: [[CX - 15, CY], [CX - 85, CY - 70], [CX - 85, CY + 70], [GX[0] + 8, CY]],
+      1: [[CX + 15, CY], [CX + 85, CY - 70], [CX + 85, CY + 70], [GX[1] - 8, CY]],
     };
     this.players.forEach((p) => {
       const [x, y] = pos[p.team][p.i];
@@ -238,9 +240,8 @@ export class Match extends Phaser.Scene {
     });
     const b = this.ball;
     b.vx = b.vy = b.vz = b.z = 0; b.kind = 'normal'; b.passTo = null; b.isShot = false; b.checked.clear();
-    this.gain(this.players.find((p) => p.team === team && p.i === 0)!, true);
+    b.owner = null; b.last = null; b.x = CX; b.y = CY;
     this.ctrl = this.players.find((p) => p.team === 0 && p.i === 0)!;
-    if (team === 0) this.ctrl = b.owner;
     this.camTarget.x = CX; this.camTarget.y = sy(CY);
   }
 
@@ -248,6 +249,21 @@ export class Match extends Phaser.Scene {
     this.placeKickoff(team);
     this.state = 'kickoff'; this.stateT = 1.4;
     this.events2.emit('banner', 'PRÊTS ?', '#f4f1ff', 900);
+  }
+
+  /** Duel d'engagement : le premier qui réagit au coup de sifflet gagne la balle. */
+  resolveFaceoff(winner: Side) {
+    const w = this.players.find((p) => p.team === winner && p.i === 0)!;
+    const l = this.players.find((p) => p.team !== winner && p.i === 0)!;
+    this.ball.last = l;
+    this.gain(w, true);
+    l.stun = 0.35;
+    w.immune = 0.6;
+    this.pressWithBall = false;
+    this.state = 'play';
+    sfx.steal();
+    if (winner === 0) { buzz(30); this.events2.emit('banner', 'GAGNÉ !', '#4fd1c5', 500, 16); }
+    else { buzz([20, 30, 20]); this.events2.emit('banner', 'TROP TARD !', '#ff5a3c', 500, 16); }
   }
 
   onGoal(scorer: Side) {
@@ -273,7 +289,19 @@ export class Match extends Phaser.Scene {
     if (this.state === 'intro') { this.render(); return; }
     if (this.state === 'kickoff') {
       this.stateT -= dt;
-      if (this.stateT <= 0) { this.state = 'play'; sfx.whistle(); this.events2.emit('banner', 'PARTEZ !', '#ffb52e', 600); }
+      if (this.stateT <= 0) {
+        this.state = 'faceoff'; this.stateT = 0;
+        const hard = settings.difficulty === 'normal';
+        this.cpuReact = hard ? Phaser.Math.FloatBetween(0.22, 0.45) : Phaser.Math.FloatBetween(0.4, 0.75);
+        sfx.whistle();
+        this.events2.emit('banner', 'TAPE !', '#ffc94a', 450);
+      }
+      this.clearInput(); this.render(); return;
+    }
+    if (this.state === 'faceoff') {
+      this.stateT += dt;
+      if (this.inp.pressed) this.resolveFaceoff(0);
+      else if (this.stateT >= this.cpuReact) this.resolveFaceoff(1);
       this.clearInput(); this.render(); return;
     }
     if (this.state === 'goal') {

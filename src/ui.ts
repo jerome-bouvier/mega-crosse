@@ -89,7 +89,7 @@ export function showHelp(scene: Phaser.Scene, onClose: () => void) {
   const { width: w, height: h } = scene.scale;
   const c = scene.add.container(0, 0).setDepth(1000);
   const dim = scene.add.rectangle(w / 2, h / 2, w, h, 0x000000, 0.6).setInteractive();
-  const pw = Math.min(w - 24, 440), ph = 230;
+  const pw = Math.min(w - 24, 440), ph = 250;
   const p = panel(scene, w / 2, h / 2, pw, ph);
   const left = w / 2 - pw / 2 + 16;
   const lines: [string, string][] = [
@@ -97,11 +97,12 @@ export function showHelp(scene: Phaser.Scene, onClose: () => void) {
     ['TAPE', 'Tape le gros bouton pour faire une passe.'],
     ['MAINTIENS', 'Garde le doigt puis lâche pour tirer fort.'],
     ['SANS BALLE', 'Tape le bouton près d’un adversaire pour voler la balle.'],
+    ['ENGAGEMENT', 'Au coup de sifflet, tape vite le bouton pour gagner le duel.'],
     ['SUPER', 'Quand la jauge est pleine, tape SUPER : pouvoir d’équipe !'],
   ];
   const items: Phaser.GameObjects.GameObject[] = [dim, p, shadowTxt(scene, w / 2, h / 2 - ph / 2 + 18, 'COMMENT JOUER', 16, PAL.accent)];
   lines.forEach(([k, v], i) => {
-    const y = h / 2 - ph / 2 + 48 + i * 28;
+    const y = h / 2 - ph / 2 + 46 + i * 27;
     items.push(txt(scene, left, y, k, 8, PAL.accent, 0));
     const d = txt(scene, left + 92, y, v, 8, PAL.text, 0);
     d.setWordWrapWidth(pw - 120); d.setAlign('left'); d.setLineSpacing(4);

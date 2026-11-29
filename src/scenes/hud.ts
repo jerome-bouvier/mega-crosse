@@ -246,7 +246,7 @@ export class Hud extends Phaser.Scene {
       g.lineStyle(5, charge >= 1 ? 0xff5a3c : 0xf4f1ff, 1);
       g.beginPath(); g.arc(bt.x, bt.y + 2, bt.r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * charge); g.strokePath();
     }
-    this.btnT.setText(caps(has ? (charge > 0 ? 'TIR !' : 'PASSE\nTIR') : 'VOLER'));
+    this.btnT.setText(caps(m.state === 'faceoff' || m.state === 'kickoff' ? 'TAPE !' : has ? (charge > 0 ? 'TIR !' : 'PASSE\nTIR') : 'VOLER'));
     this.btnT.setPosition(bt.x, bt.y + (holding ? 2 : 0));
 
     // jauge Super

@@ -50,19 +50,12 @@ export class Title extends Phaser.Scene {
     this.cameras.main.fadeIn(300);
     vt(this, 12, 14, 'v0.2', 16, PAL.dim, 0);
 
-    // logo à gauche : tombe, rebondit, flotte et crache des étincelles
-    const lx = Math.round(w * 0.26), ly = 128;
-    const logo = this.add.image(lx, -80, 'logo').setDisplaySize(186, 124);
-    this.tweens.add({
-      targets: logo, y: ly, duration: 900, ease: 'Bounce.out',
-      onComplete: () => {
-        this.tweens.add({ targets: logo, y: ly - 5, yoyo: true, repeat: -1, duration: 1100, ease: 'Sine.inOut' });
-        this.tweens.add({ targets: logo, angle: { from: -3, to: 3 }, yoyo: true, repeat: -1, duration: 1600, ease: 'Sine.inOut' });
-      },
-    });
+    // logo à gauche : grand et fixe, seule la flamme crache des étincelles
+    const lx = Math.round(w * 0.26), ly = 124;
+    const logo = this.add.image(lx, ly, 'logo').setDisplaySize(234, 156);
     this.time.addEvent({
       delay: 45, loop: true, callback: () => {
-        const bx = logo.x - 4 + Phaser.Math.Between(-4, 4), by = logo.y - 9 + Phaser.Math.Between(-4, 4);
+        const bx = logo.x - 5 + Phaser.Math.Between(-5, 5), by = logo.y - 11 + Phaser.Math.Between(-5, 5);
         const sp = this.add.image(bx, by, 'px').setTint(Phaser.Utils.Array.GetRandom([0xff5a3c, 0xffc94a, 0xfff2a0, 0xe8423c]));
         this.tweens.add({ targets: sp, x: bx + Phaser.Math.Between(8, 46), y: by - Phaser.Math.Between(10, 44), alpha: 0, scale: 0.4, duration: Phaser.Math.Between(400, 800), onComplete: () => sp.destroy() });
       },
